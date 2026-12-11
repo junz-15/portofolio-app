@@ -91,9 +91,19 @@ Batas yang perlu kamu tahu:
 
 ## Struktur singkat
 
-- `components/PortfolioView.jsx`: tampilan (dihasilkan dari desain). Teks diubah lewat panel admin, bukan di sini.
-- `components/logic.js`: logika halaman dan panel admin.
-- `lib/defaults.js`: isi contoh awal.
-- `app/api/admin/*`: login PIN, sesi, simpan isi, unggah gambar.
-- `lib/auth.js`: cek PIN, kunci bertahap, sesi.
-- `supabase-schema.sql`: tabel dan penyimpanan gambar.
+Proyek ini Next.js (App Router) + React murni.
+
+- `app/page.jsx`: server membaca isi web dari database lalu merender `<Portfolio />`.
+- `components/Portfolio.jsx`: menyusun semua bagian halaman dan menyambungkan admin.
+- `components/sections/`: satu komponen per bagian halaman (`Navbar`, `Hero`, `About`, `Projects` + `ProjectCard`, `Skills`, `Certificates`, `Contact`, `Footer`).
+- `components/admin/`: `PinPad` (papan PIN), `AdminPanel` (panel edit) beserta `FieldInput`, `ItemRow`, `AdminBadge`. Daftar tab dan isian ada di `fields.js`.
+- `hooks/useContent.js`: isi web di browser + simpan otomatis ke database.
+- `hooks/useAdminSession.js`: ketuk logo 2x, PIN, masuk/keluar.
+- `lib/format.js`: pengolah teks kecil (baris, daftar, tautan sosial). `lib/clientUpload.js`: unggah gambar/PDF dari browser.
+- `lib/defaults.js`: isi contoh awal. `lib/validate.js`, `lib/store.js`, `lib/auth.js`: sisi server.
+- `app/api/admin/*`: login PIN, sesi, simpan isi, unggah file.
+- `app/globals.css`: animasi dan gaya global (navbar kaca, kartu, dan lain-lain).
+- `supabase-schema.sql`: tabel dan penyimpanan file.
+
+Gaya tiap elemen sengaja ditulis inline (`style={{...}}`) karena CSS global bergantung pada aturan itu.
+Kalau mau memindahkannya ke CSS Modules atau Tailwind, lakukan per komponen dan cek tampilannya satu per satu.
