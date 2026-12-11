@@ -97,3 +97,4 @@ Batas yang perlu kamu tahu:
 - `app/api/admin/*`: login PIN, sesi, simpan isi, unggah gambar.
 - `lib/auth.js`: cek PIN, kunci bertahap, sesi.
 - `supabase-schema.sql`: tabel dan penyimpanan gambar.
+# portofolio-app
