@@ -97,7 +97,7 @@ export class Component extends DCLogic {
     const trim = (v) => String(v || '').trim();
     const okHandle = (v) => /^[A-Za-z0-9._-]+$/.test(v);
 
-    const TABS = [['profil', 'Profil'], ['foto', 'Foto'], ['proyek', 'Proyek'], ['sertifikat', 'Sertifikat'], ['kemampuan', 'Kemampuan'], ['kontak', 'Kontak'], ['teks', 'Teks lain']];
+    const TABS = [['profil', 'Profil'], ['foto', 'Foto'], ['proyek', 'Proyek'], ['sertifikat', 'Sertifikat'], ['kemampuan', 'Kemampuan'], ['kontak', 'Kontak'], ['cv', 'CV'], ['teks', 'Teks lain']];
     const SKILL_HINT = 'Satu baris per kemampuan. Format: kemampuan | tool, tool';
     const DEFS = {
       proyek: [['title', 'Judul proyek'], ['img', 'Screenshot proyek', 'i', 'JPG atau PNG. Otomatis diperkecil.'], ['desc', 'Deskripsi singkat', 'm'], ['tech', 'Teknologi (pisahkan dengan koma)'], ['masalah', 'Masalah yang diselesaikan'], ['peran', 'Peran kamu'], ['hasil', 'Hasil'], ['url', 'Alamat demo (https://...)']],
@@ -105,6 +105,7 @@ export class Component extends DCLogic {
       foto: [['photoHero', 'Foto di kartu ID (bagian atas)', 'i', 'Paling bagus berbentuk kotak.'], ['photoAbout', 'Foto di bagian Tentang', 'i', 'Paling bagus berbentuk potret (4:5).'], ['photoPhone', 'Gambar di mockup HP (bagian Kontak)', 'i', 'Paling bagus berbentuk potret (9:16).'], ['avatar', 'Avatar di bagian Kontak', 'i', 'Paling bagus berbentuk kotak.']],
       profil: [['name', 'Nama'], ['kana', 'Nama dalam katakana (hiasan)'], ['jurusan', 'Jurusan'], ['univ', 'Universitas'], ['semester', 'Semester'], ['masuk', 'Tahun masuk'], ['status', 'Teks status di bagian atas'], ['heroLine', 'Kalimat setelah semester', 'm'], ['about', 'Paragraf tentang kamu', 'm'], ['exp', 'Pengalaman dan organisasi', 'm', 'Satu baris per item. Format: periode | peran di organisasi'], ['tools', 'Tools (pisahkan dengan koma)'], ['s1', 'Angka proyek'], ['s2', 'Angka organisasi'], ['s3', 'Angka sertifikat']],
       kemampuan: [['skillIntro', 'Kalimat pengantar', 'm'], ['g1', 'Judul bidang 1'], ['g1rows', 'Isi bidang 1', 'm', SKILL_HINT], ['g2', 'Judul bidang 2'], ['g2rows', 'Isi bidang 2', 'm', SKILL_HINT]],
+      cv: [['cvUrl', 'File CV (PDF)', 'p', 'PDF, maksimal 4 MB. Setelah diunggah, tombol Unduh CV muncul di web.']],
       kontak: [['ig', 'Instagram (username)'], ['linkedin', 'LinkedIn (username atau tautan)'], ['github', 'GitHub (username)'], ['wa', 'Nomor WhatsApp'], ['email', 'Email'], ['platform', 'Teks platform lain']],
       teks: [['projIntro', 'Pengantar bagian proyek', 'm'], ['certIntro', 'Pengantar bagian sertifikat', 'm'], ['closing', 'Judul penutup'], ['contactLine', 'Kalimat di bagian kontak', 'm']]
     };
@@ -156,6 +157,24 @@ export class Component extends DCLogic {
       };
       im.src = url;
     };
+    const onPdf = (k) => async (e) => {
+      const file = e && e.target && e.target.files ? e.target.files[0] : null;
+      if (!file) return;
+      const fail = (m) => this.setState({ saveStatus: m, saveKind: 'err', formMsg: m, formOk: false });
+      if (file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { fail('File itu bukan PDF.'); return; }
+      if (file.size > 4000000) { fail('PDF terlalu besar (maks. 4 MB). Kecilkan dulu ukurannya.'); return; }
+      this.setState({ saveStatus: 'Mengunggah CV…', saveKind: 'busy' });
+      try {
+        const fd = new FormData();
+        fd.append('file', new Blob([file], { type: 'application/pdf' }), 'cv.pdf');
+        const r = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+        const j = await r.json().catch(() => ({}));
+        if (r.status === 401 || r.status === 404) { this.setState({ authed: false, view: 'pin', pin: '', pinMsg: 'Sesi habis. Masuk lagi.' }); return; }
+        if (!r.ok || !j.url) { fail(j.message || 'Unggah gagal.'); return; }
+        setVal(k, j.url);
+        this.setState({ saveStatus: 'CV terunggah.', saveKind: 'ok' });
+      } catch (err) { fail('Unggah gagal. Cek koneksi internet.'); }
+    };
     const setField = (k) => (e) => {
       const v = e && e.target ? e.target.value : '';
       const st = this.state || {};
@@ -190,6 +209,8 @@ export class Component extends DCLogic {
     const out = {
       accent: this.props.accent ?? '#4C7DFF',
       site: site,
+      cvUrl: site.cvUrl || '',
+      hasCv: !!site.cvUrl,
       hasPh0: !!site.photoHero,
       hasPh1: !!site.photoAbout,
       hasPh2: !!site.photoPhone,
@@ -364,10 +385,11 @@ export class Component extends DCLogic {
         hint: d[3] || '',
         hasHint: !!d[3],
         multi: d[2] === 'm',
-        single: d[2] !== 'm' && d[2] !== 'i',
+        single: d[2] !== 'm' && d[2] !== 'i' && d[2] !== 'p',
         isImg: d[2] === 'i',
+        isPdf: d[2] === 'p',
         hasVal: !!(isList ? form[d[0]] : site[d[0]]),
-        onFile: onFile(d[0]),
+        onFile: d[2] === 'p' ? onPdf(d[0]) : onFile(d[0]),
         clear: () => setVal(d[0], ''),
         rows: d[0] === 'exp' || d[0] === 'g1rows' || d[0] === 'g2rows' ? 4 : 3,
         val: isList ? (form[d[0]] || '') : (site[d[0]] == null ? '' : site[d[0]]),

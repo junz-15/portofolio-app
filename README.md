@@ -58,7 +58,7 @@ git push -u origin main
 
 1. Buka alamat webnya. Tampil dengan isi contoh.
 2. Ketuk logo **F** 2 kali cepat, masukkan PIN, panel admin terbuka.
-3. Isi tab Profil, Foto, Proyek, Sertifikat, Kemampuan, Kontak. Perubahan langsung tersimpan dan tampil ke semua pengunjung.
+3. Isi tab Profil, Foto, Proyek, Sertifikat, Kemampuan, Kontak, dan CV (unggah PDF maks. 4 MB, tombol Unduh CV muncul otomatis). Perubahan langsung tersimpan dan tampil ke semua pengunjung.
 
 ## Mengganti PIN
 
@@ -80,7 +80,7 @@ Tanpa `SUPABASE_URL` dan kunci rahasia, web tetap jalan dengan isi contoh dan pe
 - Salah 5 kali, web terkunci 15 menit. Kalau terulang: 1 jam, lalu 24 jam. Kunci berlaku untuk seluruh web, bukan per perangkat, jadi ganti IP tidak membantu penebak.
 - Setelah masuk, kamu dapat sesi 2 jam (cookie HttpOnly). Semua rute admin membalas 404 kalau tidak ada sesi.
 - Kunci rahasia Supabase hanya dipakai di server. Tabel dikunci (RLS), jadi kunci publik tidak bisa membaca atau menulis.
-- Isi yang disimpan divalidasi: panjang dibatasi, gambar harus berupa alamat https hasil unggah.
+- Isi yang disimpan divalidasi: panjang dibatasi, gambar harus berupa alamat https hasil unggah, dan CV harus alamat https berakhiran .pdf.
 
 Batas yang perlu kamu tahu:
 - **PIN 4 angka itu lemah.** Hanya 10.000 kemungkinan. Pengamannya adalah kunci bertahap di atas. Kalau mau lebih kuat, ganti 4 jadi 6 di `lib/auth.js` (pola `\d{4}`), `app/api/admin/login/route.js`, dan `PIN_LEN` di `components/logic.js`.
@@ -97,4 +97,3 @@ Batas yang perlu kamu tahu:
 - `app/api/admin/*`: login PIN, sesi, simpan isi, unggah gambar.
 - `lib/auth.js`: cek PIN, kunci bertahap, sesi.
 - `supabase-schema.sql`: tabel dan penyimpanan gambar.
-# portofolio-app
