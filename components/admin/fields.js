@@ -10,6 +10,7 @@ export const TABS = [
   ['sertifikat', 'Sertifikat'],
   ['kemampuan', 'Kemampuan'],
   ['kontak', 'Kontak'],
+  ['medsos', 'Medsos'],
   ['cv', 'CV'],
   ['teks', 'Teks lain']
 ];
@@ -79,6 +80,10 @@ export const FIELDS = {
     { key: 'wa', label: 'Nomor WhatsApp' },
     { key: 'email', label: 'Email' },
     { key: 'platform', label: 'Teks platform lain' }
+  ],
+  medsos: [
+    { key: 'label', label: 'Nama platform (mis. TikTok, YouTube, X)' },
+    { key: 'url', label: 'Tautan profil (https://...)' }
   ],
   cv: [
     {

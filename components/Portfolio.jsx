@@ -35,7 +35,7 @@ export default function Portfolio({ initial = {}, accent = ACCENT }) {
   });
   adminRef.current = admin;
 
-  const { site, projects, certs } = content;
+  const { site, projects, certs, socials } = content;
 
   return (
     <div
@@ -56,7 +56,7 @@ export default function Portfolio({ initial = {}, accent = ACCENT }) {
       <Projects site={site} projects={projects} active={active} onSelect={setActive} />
       <Skills site={site} />
       <Certificates site={site} certs={certs} />
-      <Contact site={site} />
+      <Contact site={site} socials={socials} />
       <Footer site={site} />
 
       {admin.authed && admin.view === 'none' && <AdminBadge onClick={admin.openPanel} />}

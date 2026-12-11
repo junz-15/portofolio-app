@@ -5,7 +5,7 @@ import { writeOne } from '@/lib/store';
 import { validate } from '@/lib/validate';
 
 export const dynamic = 'force-dynamic';
-const KEYS = new Set(['site', 'projects', 'certs']);
+const KEYS = new Set(['site', 'projects', 'certs', 'socials']);
 
 export async function PUT(request, { params }) {
   if (!isAuthed(request)) return new NextResponse(null, { status: 404 });

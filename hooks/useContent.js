@@ -1,9 +1,9 @@
 'use client';
 import { useCallback, useRef, useState } from 'react';
-import { DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_CERTS } from '@/lib/defaults';
+import { DEFAULT_SITE, DEFAULT_PROJECTS, DEFAULT_CERTS, DEFAULT_SOCIALS } from '@/lib/defaults';
 
 // Teks profil disimpan setelah berhenti mengetik 0,7 detik; daftar proyek/sertifikat langsung.
-const DEBOUNCE_MS = { site: 700, projects: 0, certs: 0 };
+const DEBOUNCE_MS = { site: 700, projects: 0, certs: 0, socials: 0 };
 
 /**
  * Isi web (profil, proyek, sertifikat) dan penyimpanannya ke database lewat /api/admin/content/*.
@@ -13,7 +13,8 @@ export function useContent(initial = {}, { onExpired } = {}) {
   const [content, setContent] = useState(() => ({
     site: initial.site || DEFAULT_SITE,
     projects: initial.projects || DEFAULT_PROJECTS,
-    certs: initial.certs || DEFAULT_CERTS
+    certs: initial.certs || DEFAULT_CERTS,
+    socials: initial.socials || DEFAULT_SOCIALS
   }));
   const [status, setStatus] = useState({ text: '', kind: '' });
 
@@ -67,8 +68,9 @@ export function useContent(initial = {}, { onExpired } = {}) {
   );
   const setProjects = useCallback((list) => update('projects', list), [update]);
   const setCerts = useCallback((list) => update('certs', list), [update]);
+  const setSocials = useCallback((list) => update('socials', list), [update]);
   /** Simpan ulang bagian yang tertunda (dipanggil setelah masuk lagi). */
   const flushDirty = useCallback(() => Object.keys(dirty.current).forEach(save), [save]);
 
-  return { ...content, status, setStatus, setSiteField, setProjects, setCerts, flushDirty };
+  return { ...content, status, setStatus, setSiteField, setProjects, setCerts, setSocials, flushDirty };
 }

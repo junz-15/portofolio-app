@@ -7,7 +7,34 @@ import FieldInput from './FieldInput';
 import ItemRow from './ItemRow';
 
 const EMPTY_MSG = { text: '', ok: false };
-const LIST_TABS = { proyek: 'projects', sertifikat: 'certs' };
+// Tab yang berisi daftar item (bukan isian tunggal). name = isian yang jadi judul baris.
+const LISTS = {
+  proyek: {
+    content: 'projects',
+    setter: 'setProjects',
+    heading: 'Proyek',
+    noun: 'proyek',
+    name: 'title',
+    missing: 'Judul wajib diisi.'
+  },
+  sertifikat: {
+    content: 'certs',
+    setter: 'setCerts',
+    heading: 'Sertifikat',
+    noun: 'sertifikat',
+    name: 'title',
+    missing: 'Judul wajib diisi.'
+  },
+  medsos: {
+    content: 'socials',
+    setter: 'setSocials',
+    heading: 'Medsos',
+    noun: 'medsos',
+    name: 'label',
+    missing: 'Nama platform wajib diisi.',
+    check: (v) => (/^https:\/\/\S+$/.test(trim(v.url)) ? null : 'Tautan harus diawali https://')
+  }
+};
 
 /**
  * Panel admin: sisi kanan layar. Tab Proyek/Sertifikat = daftar + form tambah/edit,
@@ -23,9 +50,10 @@ export default function AdminPanel({ open, content, active, setActive, onClose, 
 
   if (!open) return null;
 
-  const isList = tab in LIST_TABS;
-  const items = tab === 'proyek' ? projects : certs;
-  const setItems = tab === 'proyek' ? content.setProjects : content.setCerts;
+  const list = LISTS[tab]; // undefined kalau tab ini isian biasa
+  const isList = Boolean(list);
+  const items = list ? content[list.content] : [];
+  const setItems = list ? content[list.setter] : null;
   const defs = FIELDS[tab];
   const editing = editId != null && isList;
   const current = Math.max(0, Math.min(active, projects.length - 1));
@@ -102,10 +130,10 @@ export default function AdminPanel({ open, content, active, setActive, onClose, 
     return {
       id: item.id,
       num: pad2(i + 1),
-      title: item.title,
+      title: item[list.name],
       bd: editId === item.id ? 'var(--ac)' : '#25252F',
-      editLabel: 'Edit ' + item.title,
-      delAria: (confirming ? 'Konfirmasi hapus ' : 'Hapus ') + item.title,
+      editLabel: 'Edit ' + item[list.name],
+      delAria: (confirming ? 'Konfirmasi hapus ' : 'Hapus ') + item[list.name],
       delLabel: confirming ? 'Yakin?' : 'Hapus',
       delBd: confirming ? '#FF6B7A' : '#34344A',
       delBg: confirming ? '#4A1620' : 'transparent',
@@ -137,8 +165,13 @@ export default function AdminPanel({ open, content, active, setActive, onClose, 
   });
 
   const save = () => {
-    if (!trim(form.title)) {
-      setFormMsg({ text: 'Judul wajib diisi.', ok: false });
+    if (!trim(form[list.name])) {
+      setFormMsg({ text: list.missing, ok: false });
+      return;
+    }
+    const problem = list.check?.(form);
+    if (problem) {
+      setFormMsg({ text: problem, ok: false });
       return;
     }
     const item = { id: editing ? editId : Date.now() };
@@ -158,9 +191,9 @@ export default function AdminPanel({ open, content, active, setActive, onClose, 
 
   const showList = isList;
   const showSiteNote = !isList;
-  const listHeading = (tab === 'proyek' ? 'Proyek' : 'Sertifikat') + ' (' + items.length + ')';
+  const listHeading = list ? list.heading + ' (' + items.length + ')' : '';
   const listEmpty = items.length === 0;
-  const formHeading = (editing ? 'Edit ' : 'Tambah ') + (tab === 'proyek' ? 'proyek' : 'sertifikat');
+  const formHeading = list ? (editing ? 'Edit ' : 'Tambah ') + list.noun : '';
   const saveLabel = editing ? 'Simpan perubahan' : 'Tambah';
   const cancelEdit = () => {
     setEditId(null);
